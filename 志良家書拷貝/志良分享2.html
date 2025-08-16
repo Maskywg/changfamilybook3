@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>“不知老之將至” 討論會 - 家書製作分享</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&display=swap');
+
+        :root {
+            --primary-color: #6a0572;
+            --secondary-color: #a748b6;
+            --background-color: #f7f1f9;
+            --text-color: #333;
+            --highlight-color: #ffcc00;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* 進入畫面覆蓋層 */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(106, 5, 114, 0.8); /* 半透明背景 */
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: opacity 1.5s ease-in-out; /* 增加過渡時間 */
+            z-index: 9999;
+        }
+
+        #splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #splash-screen p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        #enter-button {
+            font-size: 2em;
+            font-weight: 700;
+            padding: 20px 40px;
+            border-radius: 15px;
+            background-color: var(--highlight-color);
+            color: var(--primary-color);
+            transition: transform 0.3s ease, background-color 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        #enter-button:hover {
+            transform: translateY(-5px);
+            background-color: #ffd733;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 60px 20px;
+            border-bottom-left-radius: 50% 20px;
+            border-bottom-right-radius: 50% 20px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-cover {
+            width: 100%;
+            height: auto;
+            object-fit: contain; /* 調整圖片以不裁切的方式完整顯示 */
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin: 0 0 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            margin: 0;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to right, var(--secondary-color), var(--highlight-color));
+        }
+
+        .section h2 {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 3px solid var(--highlight-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .speaker-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .speaker-info .avatar-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-right: 20px;
+            object-fit: cover; /* 確保圖片填滿圓形容器 */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .speaker-info div {
+            flex-grow: 1;
+        }
+
+        .speaker-info h3 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .agenda-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .agenda-list li {
+            background-color: #fffaf0;
+            border-left: 5px solid var(--highlight-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .agenda-list li:hover {
+            transform: translateX(10px);
+        }
+
+        .agenda-list li strong {
+            color: var(--primary-color);
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .detail-item {
+            flex-basis: 45%;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .detail-item a {
+            color: white;
+            text-decoration: none;
+            transition: text-decoration 0.3s ease;
+        }
+        .detail-item a:hover {
+            text-decoration: underline;
+        }
+        .detail-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .detail-item h3 {
+            margin: 0 0 10px;
+            font-size: 1.5em;
+        }
+
+        .detail-item p {
+            margin: 0;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+
+        .cta {
+            background-color: var(--highlight-color);
+            color: var(--primary-color);
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.5em;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .cta:hover {
+            background-color: #ffd733;
+            transform: translateY(-3px);
+        }
+        
+        .invitation-text {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            header h1 {
+                font-size: 2em;
+            }
+            .section {
+                padding: 20px;
+            }
+            .speaker-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            .speaker-info .avatar-img {
+                margin: 0 0 10px;
+            }
+            .details {
+                flex-direction: column;
+            }
+            .detail-item {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 進入畫面覆蓋層 -->
+    <div id="splash-screen">
+        <p>點擊進入</p>
+        <div id="enter-button">
+            點擊進入
+        </div>
+    </div>
+
+    <!-- 主要內容區塊 -->
+    <main>
+        <header>
+            <div class="container">
+                <!-- 封面照片：請替換 images/cover_photo.png 為您的圖片路徑 -->
+                <img src="images/cover_photo.png" alt="活動封面照片" class="header-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x300/6a0572/ffcc00?text=封面照片';">
+                <p>世界首場．僅此一場</p>
+                <h1>“不知老之將至” 討論會</h1>
+                <p>家書製作經驗分享</p>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="section">
+                <h2>活動主旨</h2>
+                <p>
+                    老，是每個人必經的旅程，但我們往往選擇迴避這個話題。這場獨特的討論會，將透過<b>主講人張志良先生</b>製作家書的寶貴經驗，開啟一場關於生命、家庭與傳承的深度對話。我們將以家書為媒介，共同思考與面對「老」這個課題。
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>主講與引言</h2>
+                <div class="speaker-info">
+                    <!-- 主講人照片：請替換 images/speaker_zhang.png 為您的圖片路徑 -->
+                    <img src="images/speaker_zhang.png" alt="主講人張志良" class="avatar-img" onerror="this.onerror=null;this.src='https://placehold.co/80x80/a748b6/fff?text=主講人張志良';">
+                    <div>
+                        <h3>主講人：張志良</h3>
+                        <p>分享家書製作的親身經歷，從內容發想到情感傳達，帶領我們思考生命中的重要議題。</p>
+                    </div>
+                </div>
+                <div class="speaker-info">
+                    <!-- 引言人照片：請替換 images/speaker_zhao.png 為您的圖片路徑 -->
+                    <img src="images/speaker_zhao.png" alt="引言人趙瑜玲" class="avatar-img" onerror="this.onerror=null;this.src='https://placehold.co/80x80/a748b6/fff?text=引言人趙瑜玲';">
+                    <div>
+                        <h3>引言人：趙瑜玲</h3>
+                        <p>小眾家書推廣者，將為討論會開啟序幕，引導我們進入家書的世界。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>共同討論議題</h2>
+                <p>這不僅是一場分享會，更是一場深度的共同討論。我們將圍繞以下三個核心議題進行交流：</p>
+                <ul class="agenda-list">
+                    <li><strong>1. 老了，要留下什麼？</strong><br>思考除了物質財富之外，我們能為下一代留下什麼樣的精神遺產？</li>
+                    <li><strong>2. 老了，會面對什麼？</strong><br>從身體到心靈，我們將共同探討變老過程中的挑戰與機會。</li>
+                    <li><strong>3. 老了，如何看待終點？</strong><br>以豁達、坦然的態度，討論生命的終點，讓「老」不再是恐懼，而是智慧的累積。</li>
+                </ul>
+            </div>
+            
+            <div class="details">
+                <div class="detail-item">
+                    <h3>時間</h3>
+                    <p>2025/9/17（三）18:00</p>
+                </div>
+                <div class="detail-item">
+                    <h3>地點</h3>
+                    <p>
+                        <a href="https://www.facebook.com/editorsbookscafe/?locale=zh_TW" target="_blank">欒樹下書房/咖啡</a>
+                    </p>
+                </div>
+            </div>
+            
+            <div style="text-align:center;">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSe49pJO_wQrEAs7YNYiZm9KOWQY7lnU7IyEpHioSO0gJ9bNDg/viewform?usp=sf_link" class="cta" target="_blank">
+                    點此報名參加
+                </a>
+                <p class="invitation-text">期待您的參與，盍興乎來？</p>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container">
+                <p>活動主辦：光仁11屆讀書會🙏</p>
+                <p>文案網頁製作：顧蕙倩、王益暉</p>
+                <p>聯絡負責：鄭東龍</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- 背景音樂 -->
+    <!-- 請注意，此本機路徑可能無法播放。請將您的 audio/wings.mp3 檔案上傳至伺服器。 -->
+    <audio id="background-audio" src="audio/wings.mp3" loop></audio>
+
+    <!-- JavaScript 邏輯處理進入與自動播放 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const splashScreen = document.getElementById('splash-screen');
+            const enterButton = document.getElementById('enter-button');
+            const audio = document.getElementById('background-audio');
+
+            // 點擊進入按鈕
+            enterButton.addEventListener('click', () => {
+                // 隱藏進入畫面
+                splashScreen.style.opacity = '0';
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                }, 1500); // 這裡的 1500ms 應該與 CSS 的 transition 時間一致
+
+                // 嘗試播放音樂
+                const playPromise = audio.play();
+
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        console.log("音樂已自動播放。");
+                    }).catch(error => {
+                        console.error("音樂播放失敗：", error);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
